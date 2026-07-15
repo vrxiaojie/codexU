@@ -65,6 +65,8 @@ struct RuntimeMenuSummary: Identifiable, Equatable {
     let sevenDayResetsAt: Date?
     /// Duration of the secondary long-period window (7d or monthly).
     let sevenDayWindowDurationMins: Int?
+    let monthlyRemainingPercent: Double?
+    let monthlyResetsAt: Date?
     let todayTokens: Int64?
     let sourceLabel: String
 
@@ -102,6 +104,8 @@ struct RuntimeUsageSnapshot: Identifiable, Equatable {
             sevenDayRemainingPercent: snapshot.sevenDayQuota?.remainingPercent,
             sevenDayResetsAt: snapshot.sevenDayQuota?.resetsAt,
             sevenDayWindowDurationMins: snapshot.sevenDayQuota?.windowDurationMins,
+            monthlyRemainingPercent: snapshot.monthlyQuota?.remainingPercent,
+            monthlyResetsAt: snapshot.monthlyQuota?.resetsAt,
             todayTokens: todayTokens,
             sourceLabel: quotaSourceLabel
         )
@@ -129,7 +133,9 @@ enum RuntimeQuotaContinuity {
             guard !next.snapshot.quotaReadSucceeded,
                   let last = previousByScope[next.scope],
                   last.status == .available || last.status == .stale,
-                  last.snapshot.fiveHourQuota != nil || last.snapshot.sevenDayQuota != nil
+                  last.snapshot.fiveHourQuota != nil
+                    || last.snapshot.sevenDayQuota != nil
+                    || last.snapshot.monthlyQuota != nil
             else {
                 return next
             }
@@ -139,7 +145,11 @@ enum RuntimeQuotaContinuity {
                 snapshot: next.snapshot.replacingQuotaWindows(
                     fiveHourQuota: last.snapshot.fiveHourQuota,
                     sevenDayQuota: last.snapshot.sevenDayQuota,
-                    quotaReadSucceeded: false
+                    monthlyQuota: last.snapshot.monthlyQuota,
+                    quotaReadSucceeded: false,
+                    cpaQuotaAccounts: last.snapshot.cpaQuotaAccounts.isEmpty
+                        ? next.snapshot.cpaQuotaAccounts
+                        : last.snapshot.cpaQuotaAccounts
                 ),
                 status: .stale,
                 quotaSourceLabel: last.quotaSourceLabel.hasSuffix(" · stale")

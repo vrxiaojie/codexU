@@ -283,6 +283,8 @@ private struct StatusItemMetricMultiSelectControl: View {
             return "5h"
         case .sevenDayQuota:
             return language.text("7d/月", "7d/mo")
+        case .monthlyQuota:
+            return "30d"
         case .todayTokens:
             return language.text("今日", "Today")
         }
@@ -294,6 +296,8 @@ private struct StatusItemMetricMultiSelectControl: View {
             return WidgetPalette.brandPrimary
         case .sevenDayQuota:
             return WidgetPalette.brandSecondary
+        case .monthlyQuota:
+            return WidgetPalette.brandSecondaryStrong
         case .todayTokens:
             return WidgetPalette.brandPrimaryStrong
         }
